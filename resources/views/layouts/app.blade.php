@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" x-data="appTheme()" x-init="init()" :data-theme="theme">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,127 +10,95 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
 
+    @include('partials.theme-script')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <script>
-        function appTheme() {
-            return {
-                theme: localStorage.getItem('library-theme') || 'light',
-
-                init() {
-                    this.applyTheme();
-                },
-
-                toggleTheme() {
-                    this.theme = this.theme === 'light' ? 'dark' : 'light';
-                    localStorage.setItem('library-theme', this.theme);
-                    this.applyTheme();
-                },
-
-                applyTheme() {
-                    document.documentElement.setAttribute('data-theme', this.theme);
-                }
-            }
-        }
-    </script>
 </head>
+<body x-data="appShell" x-init="init()" @keydown.escape.window="closeSidebar()">
+    @php
+        $routeTitles = [
+            'dashboard' => ['Dashboard', 'Collection overview'],
+            'books.index' => ['Books', 'Search and manage the catalog'],
+            'books.create' => ['Add book', 'Create a catalog record'],
+            'books.edit' => ['Edit book', 'Update catalog details'],
+            'books.show' => ['Book details', 'Borrow or return this title'],
+            'members.index' => ['Members', 'People registered with the library'],
+            'members.create' => ['Add member', 'Register a new member'],
+            'members.edit' => ['Edit member', 'Update member details'],
+            'members.show' => ['Member details', 'Profile and current books'],
+            'borrowings.history' => ['Borrowing history', 'Loans and returns'],
+            'profile.edit' => ['Profile', 'Account settings'],
+        ];
+        $currentTitle = $routeTitles[Route::currentRouteName()] ?? ['Library', 'Library Management System'];
+    @endphp
 
-<body>
-    <div class="app-shell" x-data="{ sidebarOpen: false }">
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
+    <div class="app-shell">
         @include('layouts.navigation')
 
         <div class="app-main">
-
             <header class="app-topbar">
-                <div class="flex-between" style="width: 100%;">
+                <div class="topbar-start">
+                    <button
+                        type="button"
+                        class="icon-button nav-toggle"
+                        @click="sidebarOpen = !sidebarOpen"
+                        aria-label="Open navigation"
+                        aria-controls="app-sidebar"
+                        :aria-expanded="sidebarOpen.toString()"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16"/>
+                        </svg>
+                    </button>
 
-                    <div style="display:flex; align-items:center; gap:14px;">
-                        <button
-                            type="button"
-                            class="icon-button"
-                            @click="sidebarOpen = !sidebarOpen"
-                            aria-label="Toggle navigation"
-                            aria-controls="app-sidebar"
-                        >
-                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M4 6h16M4 12h16M4 18h16"/>
-                            </svg>
-                        </button>
-
-                        <div>
-                            <div style="font-weight:700; color:var(--text-primary);">
-                                @yield('page-title', 'Library Dashboard')
-                            </div>
-                            <div class="text-muted" style="font-size:12px;">
-                                Library Management System
-                            </div>
-                        </div>
+                    <div>
+                        <h1 class="topbar-title">{{ $currentTitle[0] }}</h1>
+                        <p class="topbar-subtitle">{{ $currentTitle[1] }}</p>
                     </div>
+                </div>
 
-                    <div style="display:flex; align-items:center; gap:10px;">
+                <div class="topbar-end">
+                    <button
+                        type="button"
+                        class="icon-button"
+                        @click="toggleTheme()"
+                        :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+                        :title="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+                    >
+                        <svg x-show="theme === 'light'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4"/>
+                        </svg>
+                        <svg x-show="theme === 'dark'" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>
+                        </svg>
+                    </button>
 
-                        <button
-                            type="button"
-                            class="icon-button"
-                            @click="toggleTheme()"
-                            aria-label="Toggle color theme"
-                            title="Toggle light/dark mode"
-                        >
-                            <svg x-show="theme === 'light'" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 3v2m0 14v2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42M3 12h2m14 0h2M5.64 18.36l1.42-1.42m9.88-9.88 1.42-1.42"/>
-                                <circle cx="12" cy="12" r="4"/>
-                            </svg>
-
-                            <svg x-show="theme === 'dark'" x-cloak width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>
-                            </svg>
-                        </button>
-
-                        @auth
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <div style="text-align:right;" class="user-name">
-                                    <div style="font-size:13px; font-weight:650; color:var(--text-primary);">
-                                        {{ Auth::user()->name }}
-                                    </div>
-                                    <div style="font-size:11px; color:var(--text-secondary);">
-                                        {{ Auth::user()->is_admin ? 'Administrator' : 'Library User' }}
-                                    </div>
-                                </div>
-
-                                <div style="width:36px; height:36px; border-radius:50%; background:var(--primary-soft); color:var(--primary); display:grid; place-items:center; font-weight:700;">
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                </div>
-                            </div>
-                        @endauth
-
-                    </div>
+                    @auth
+                        <a href="{{ route('profile.edit') }}" class="user-chip">
+                            <span class="user-meta">
+                                <span class="user-name">{{ Auth::user()->name }}</span>
+                                <span class="user-role">{{ Auth::user()->is_admin ? 'Administrator' : 'Library user' }}</span>
+                            </span>
+                            <span class="avatar" aria-hidden="true">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+                        </a>
+                    @endauth
                 </div>
             </header>
 
-            @isset($header)
-                <div class="app-content" style="padding-bottom:0;">
-                    {{ $header }}
-                </div>
-            @endisset
+            <main id="main-content" class="app-content">
+                @isset($header)
+                    <div class="page-toolbar">{{ $header }}</div>
+                @endisset
 
-            <main class="app-content">
+                @isset($slot)
+                    {{ $slot }}
+                @endisset
+
                 @yield('content')
             </main>
-
         </div>
     </div>
-
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-
-        @media (max-width: 480px) {
-            .user-name {
-                display: none;
-            }
-        }
-    </style>
 </body>
 </html>

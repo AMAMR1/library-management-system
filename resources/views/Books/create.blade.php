@@ -1,46 +1,48 @@
 @extends('layouts.app')
 
 @section('content')
+    <div class="card form-card">
+        <div class="card-header">
+            <div>
+                <h2 class="section-title">New book</h2>
+                <p class="page-description">Title and author are required. New books are added as available.</p>
+            </div>
+        </div>
 
-<h1>Create a New Book</h1>
+        <form class="card-body form-stack" action="{{ route('books.store') }}" method="POST">
+            @csrf
 
-<form action="{{ route('books.store') }}" method="POST">
+            @if ($errors->any())
+                <div class="alert alert-danger" role="alert">
+                    <strong>Please correct the highlighted fields.</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-    @csrf
+            <div class="form-group">
+                <label class="form-label" for="title">Title</label>
+                <input class="form-control" type="text" name="title" id="title" value="{{ old('title') }}" placeholder="Enter a book title" required>
+                @error('title')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
 
-    <label for="title">Title:</label>
-    <input
-        type="text"
-        name="title"
-        id="title"
-        value="{{ old('title') }}"
-    >
+            <div class="form-group">
+                <label class="form-label" for="author">Author</label>
+                <input class="form-control" type="text" name="author" id="author" value="{{ old('author') }}" placeholder="Enter the author's name" required>
+                @error('author')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
 
-    @error('title')
-        <p>{{ $message }}</p>
-    @enderror
-
-    <br>
-
-    <label for="author">Author:</label>
-    <input
-        type="text"
-        name="author"
-        id="author"
-        value="{{ old('author') }}"
-    >
-
-    @error('author')
-        <p>{{ $message }}</p>
-    @enderror
-
-    <br>
-
-   
-   
-
-    <button type="submit">Create Book</button>
-
-</form>
-
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Create book</button>
+                <a class="btn btn-secondary" href="{{ route('books.index') }}">Cancel</a>
+            </div>
+        </form>
+    </div>
 @endsection

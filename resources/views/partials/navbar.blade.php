@@ -9,12 +9,14 @@
         <li>
             <a href="{{ route('books.create') }}">Create Book</a>
         </li>
+        @can('viewAny', App\Models\Member::class)
         <li>
             <a href="{{ route('members.index') }}">Members</a>
         </li>
         <li>
             <a href="{{ route('members.create') }}">Create Member</a>
         </li>
+        @endcan
         <li>
             <a href="{{ route('borrowings.history') }}">
     Borrowing History</a>

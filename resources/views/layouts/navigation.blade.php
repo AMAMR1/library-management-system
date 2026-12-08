@@ -1,138 +1,102 @@
+<aside id="app-sidebar" class="app-sidebar" :class="{ 'is-open': sidebarOpen }">
+    <div class="sidebar-brand-row">
+        <a href="{{ route('dashboard') }}" class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+                </svg>
+            </span>
+            <span>Library<span class="brand-accent">Pro</span></span>
+        </a>
 
-<aside
-    id="app-sidebar"
-    class="app-sidebar"
-    :class="{ 'sidebar-open': sidebarOpen }"
->
-    <!-- Brand -->
-    <a href="{{ route('dashboard') }}" class="sidebar-brand">
-        <span style="width:38px;height:38px;background:#2563eb;border-radius:10px;display:grid;place-items:center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+        <button type="button" class="icon-button sidebar-close" @click="closeSidebar()" aria-label="Close navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18"/>
             </svg>
-        </span>
+        </button>
+    </div>
 
-        <span>Library<span style="color:#60a5fa;">Pro</span></span>
-    </a>
-
-    <!-- Navigation -->
-    <nav style="padding-top:20px;">
-
-        <div style="padding:0 24px 10px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:#64748b;">
-            MAIN MENU
-        </div>
+    <nav class="sidebar-nav" aria-label="Primary">
+        <p class="sidebar-label">Library</p>
 
         <a href="{{ route('dashboard') }}"
-           class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <span>▦</span>
+           class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+           @click="closeSidebar()"
+           @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
             <span>Dashboard</span>
         </a>
 
         <a href="{{ route('books.index') }}"
-           class="sidebar-link {{ request()->routeIs('books.*') ? 'active' : '' }}">
-            <span>▤</span>
+           class="sidebar-link {{ request()->routeIs('books.*') ? 'active' : '' }}"
+           @click="closeSidebar()"
+           @if (request()->routeIs('books.*')) aria-current="page" @endif>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+            </svg>
             <span>Books</span>
         </a>
 
+        @can('viewAny', App\Models\Member::class)
         <a href="{{ route('members.index') }}"
-           class="sidebar-link {{ request()->routeIs('members.*') ? 'active' : '' }}">
-            <span>♙</span>
+           class="sidebar-link {{ request()->routeIs('members.*') ? 'active' : '' }}"
+           @click="closeSidebar()"
+           @if (request()->routeIs('members.*')) aria-current="page" @endif>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="3"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a3 3 0 0 1 0 5.75"/>
+            </svg>
             <span>Members</span>
         </a>
+        @endcan
 
         <a href="{{ route('borrowings.history') }}"
-           class="sidebar-link {{ request()->routeIs('borrowings.*') ? 'active' : '' }}">
-            <span>◷</span>
+           class="sidebar-link {{ request()->routeIs('borrowings.*') ? 'active' : '' }}"
+           @click="closeSidebar()"
+           @if (request()->routeIs('borrowings.*')) aria-current="page" @endif>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v6l4 2"/>
+            </svg>
             <span>Borrowing History</span>
         </a>
-
     </nav>
 
-    <!-- Bottom section -->
-    <div style="margin-top:auto;padding:20px 12px 16px;">
+    <div class="sidebar-footer">
+        <p class="sidebar-label">Account</p>
 
-        <div style="height:1px;background:rgb(255 255 255 / 10%);margin-bottom:18px;"></div>
-
-        <div style="padding:0 12px 10px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:#64748b;">
-            ACCOUNT
-        </div>
-
-        <a href="{{ route('profile.edit') }}" class="sidebar-link">
-            <span>⚙</span>
-            <span>Settings / Profile</span>
+        <a href="{{ route('profile.edit') }}"
+           class="sidebar-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+           @click="closeSidebar()"
+           @if (request()->routeIs('profile.*')) aria-current="page" @endif>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.2"/>
+                <path d="M5 19.2a7 7 0 0 1 14 0"/>
+            </svg>
+            <span>Profile</span>
         </a>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="sidebar-link"
-                    style="width:calc(100% - 24px);border:0;background:transparent;text-align:left;">
-                <span>↪</span>
-                <span>Sign out</span>
+            <button type="submit" class="sidebar-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 6H6.5A1.5 1.5 0 0 0 5 7.5v9A1.5 1.5 0 0 0 6.5 18H9"/>
+                    <path d="M10 12h9"/>
+                    <path d="m15 8 4 4-4 4"/>
+                </svg>
+                <span>Log out</span>
             </button>
         </form>
-
     </div>
 </aside>
 
-<!-- Mobile sidebar overlay -->
-<div
-    x-show="sidebarOpen"
-    x-transition.opacity
-    @click="sidebarOpen = false"
-    class="sidebar-overlay"
-    x-cloak
-></div>
-
-<style>
-    .app-shell {
-        display: flex;
-    }
-
-    .app-sidebar {
-        width: 260px;
-        min-width: 260px;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        position: sticky;
-        top: 0;
-        height: 100vh;
-        overflow-y: auto;
-        z-index: 40;
-    }
-
-    .app-main {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .sidebar-overlay {
-        display: none;
-    }
-
-    @media (max-width: 768px) {
-        .app-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 260px;
-            height: 100dvh;
-            transform: translateX(-100%);
-            transition: transform 220ms ease;
-        }
-
-        .app-sidebar.sidebar-open {
-            transform: translateX(0);
-        }
-
-        .sidebar-overlay {
-            display: block;
-            position: fixed;
-            inset: 0;
-            z-index: 30;
-            background: rgb(15 23 42 / 55%);
-        }
-    }
-</style>
+<div class="sidebar-overlay" x-show="sidebarOpen" x-cloak x-transition.opacity @click="closeSidebar()"></div>

@@ -1,59 +1,109 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Library Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 12 library application for managing a book catalog, member records, borrowing, returns, and loan history. The interface is built with Blade, plain CSS, and JavaScript, with Vite used to build frontend assets.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Browse and search books, filter by availability, and navigate paginated results.
+- Admin-only book creation, editing, and deletion.
+- Admin-only access to member lists and details, plus member creation, editing, and deletion.
+- Borrow available books, return borrowed books, and review borrowing history.
+- Registration, login, logout, password reset, profile management, and email verification.
+- Verified users can access the dashboard. Admin accounts are provisioned explicitly by an operator.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Technology
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 or later and Laravel 12
+- Blade, plain CSS, JavaScript, and Vite
+- SQLite by default; configure another Laravel-supported database through `.env` if needed
+- Pest and Laravel's feature testing tools
 
-## Learning Laravel
+## Local setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Requirements: PHP with Laravel's required extensions and PDO SQLite, Composer, Node.js, and npm.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Laravel Sponsors
+The example environment uses SQLite. Create its local database file if it does not exist, then migrate and build the frontend:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```sh
+if [ ! -f database/database.sqlite ]; then touch database/database.sqlite; fi
+php artisan migrate
+npm ci
+npm run build
+php artisan serve
+```
 
-### Premium Partners
+In PowerShell, copy the environment template and create the SQLite file if needed with:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```powershell
+Copy-Item .env.example .env
+if (-not (Test-Path database/database.sqlite)) { New-Item database/database.sqlite -ItemType File | Out-Null }
+```
 
-## Contributing
+Run `php artisan serve` after setup and open the URL it prints. For frontend development, run `npm run dev` in a second terminal. Keep your local `.env` and SQLite database out of version control.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Email verification and mail setup
 
-## Code of Conduct
+New registrations are unverified until the user follows the verification link. The example uses `MAIL_MAILER=log`, which writes verification and password reset messages to the application log instead of delivering them. For local manual verification, retrieve the link from `storage/logs/laravel.log`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+To send mail, configure a supported mail transport in the local or deployment `.env` (for example `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM_ADDRESS`). Use credentials provided by your mail service and never commit them. Configure and test delivery in the deployment environment; this repository does not include mail service credentials.
 
-## Security Vulnerabilities
+## Admin account provisioning
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Public registration creates normal-user accounts. Register an account, verify its email, then promote it from a trusted machine using Tinker:
+
+```sh
+php artisan tinker
+```
+
+```php
+$user = \App\Models\User::where('email', 'you@example.com')->firstOrFail();
+$user->forceFill(['is_admin' => true])->save();
+```
+
+The database seeder creates a development test account using the user factory's default password. Do not run the development seeder against production data, and change credentials for any local demo account before sharing that environment.
+
+## Database migrations
+
+Apply schema migrations with:
+
+```sh
+php artisan migrate
+```
+
+The migrations include unique database indexes for member email and phone. Before applying them to an existing database, check that its member records contain no duplicate values. For production, take and verify a backup, then apply migrations during deployment with `php artisan migrate --force`. Do not use `migrate:fresh` or `db:wipe` against a database containing data.
+
+The automated tests use the in-memory SQLite database configured in `phpunit.xml`; they do not require or modify the local application database.
+
+## Tests
+
+Run the full suite with:
+
+```sh
+php artisan test
+```
+
+## Screenshots
+
+Add reviewed screenshots under `docs/screenshots/` and link them here before publication. Suggested captures: the dashboard, book catalog, book details, borrowing history, and admin member management. Do not include real member information or credentials in screenshots.
+
+## Production deployment notes
+
+- Set a unique `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, and the HTTPS `APP_URL` in the deployment environment.
+- Enable secure session cookies when serving over HTTPS.
+- Configure production mail delivery and database, cache, session, and queue services.
+- Build assets with `npm ci && npm run build`; serve the application with the web server document root set to `public/`.
+- Keep `.env`, database files, logs, credentials, and production data out of version control.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is licensed under the MIT License; see [LICENSE](LICENSE).
+
+Copyright (c) 2026 Syed Ammar Zubair.
+
+The Composer package name is `amamr1/library-management-system`; its owner namespace is `amamr1`.

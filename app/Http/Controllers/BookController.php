@@ -18,7 +18,7 @@ class BookController extends Controller
     {
         Gate::authorize('viewAny', Book::class);
 
-        $libraryName = 'Ammar,s Library';
+        $libraryName = 'Library Management System';
 
         $search = $request->input('search');
         $status = $request->input('status');
@@ -40,7 +40,7 @@ class BookController extends Controller
 
         $totalBooks = $books->total();
 
-        return view('books.index', compact(
+        return view('Books.index', compact(
             'libraryName',
             'totalBooks',
             'books'
@@ -56,7 +56,7 @@ class BookController extends Controller
 
         $members = Member::all();
 
-        return view('books.show', compact('book', 'members'));
+        return view('Books.show', compact('book', 'members'));
     }
 
     // Show book creation form
@@ -66,7 +66,7 @@ class BookController extends Controller
 
         $members = Member::all();
 
-        return view('books.create', compact('members'));
+        return view('Books.create', compact('members'));
     }
 
     // Store a new book
@@ -96,7 +96,7 @@ class BookController extends Controller
 
         Gate::authorize('update', $book);
 
-        return view('books.edit', compact('book'));
+        return view('Books.edit', compact('book'));
     }
 
     // Update a book

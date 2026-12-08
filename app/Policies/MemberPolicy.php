@@ -13,7 +13,7 @@ class MemberPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return (bool) $user->is_admin;
     }
 
     /**
@@ -21,7 +21,7 @@ class MemberPolicy
      */
     public function view(User $user, Member $member): bool
     {
-        return true;
+        return (bool) $user->is_admin;
     }
 
     /**
@@ -29,7 +29,7 @@ class MemberPolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_admin;
+        return (bool) $user->is_admin;
     }
 
     /**
@@ -37,7 +37,7 @@ class MemberPolicy
      */
     public function update(User $user, Member $member): bool
     {
-        return $user->is_admin;
+        return (bool) $user->is_admin;
     }
 
     /**
@@ -45,7 +45,7 @@ class MemberPolicy
      */
     public function delete(User $user, Member $member): bool
     {
-        return $user->is_admin;
+        return (bool) $user->is_admin;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Member;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,7 +10,10 @@ class UpdateMemberRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $member = $this->route('member');
+
+        return $member instanceof Member
+            && ($this->user()?->can('update', $member) ?? false);
     }
 
     public function rules(): array

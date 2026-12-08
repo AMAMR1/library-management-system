@@ -51,9 +51,7 @@ class MemberController extends Controller
         return view('members.edit', compact('member'));
 
     }
-    public function update(UpdateMemberRequest $request, $id){
-       
-     $member =Member::findOrFail($id);
+    public function update(UpdateMemberRequest $request, Member $member){
          Gate::authorize('update', $member);
          
     $validatedData = $request->validated();
